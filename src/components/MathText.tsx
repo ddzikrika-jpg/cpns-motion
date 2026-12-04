@@ -164,7 +164,25 @@ export const MathText: React.FC<Props> = ({ text, fractions = false, highlights 
   return (
     <span style={{ fontVariantNumeric: "tabular-nums", whiteSpace: wrap ? "pre-wrap" : "pre" }}>
       {segs.map((seg, i) => {
-        if (seg.t === "text") return <TextWithHighlights key={i} s={seg.s} at={seg.at} hl={hl} />;
+        if (seg.t === "text") {
+          if (wrap && !hl.length) {
+            // jangan memutus kata berhubung (mis. "kali-bagi") di tanda hubung
+            return (
+              <React.Fragment key={i}>
+                {seg.s.split(/(\s+)/).map((w, k) =>
+                  /-/.test(w) ? (
+                    <span key={k} style={{ whiteSpace: "nowrap" }}>
+                      <Glyphs s={w} />
+                    </span>
+                  ) : (
+                    <Glyphs key={k} s={w} />
+                  ),
+                )}
+              </React.Fragment>
+            );
+          }
+          return <TextWithHighlights key={i} s={seg.s} at={seg.at} hl={hl} />;
+        }
         if (seg.t === "frac") {
           const h = hl.find((r) => r.start <= seg.at && r.end >= seg.at + seg.len);
           const node = <Fraction num={seg.num} den={seg.den} />;
